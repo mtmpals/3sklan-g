@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>بقالية البركة - اطلب أونلاين</title>
+    <title>ميني ماركت عسقلان - اطلب أونلاين</title>
     <meta name="theme-color" content="#10b981">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon.png">
@@ -121,7 +121,7 @@
 <body>
 
 <header>
-    <h1 id="storeTitle">🛒 بقالية البركة</h1>
+    <h1 id="storeTitle">🛒 ميني ماركت عسقلان</h1>
     <button class="admin-btn" onclick="openAdminAuth()">⚙️ الإدارة</button>
 </header>
 
@@ -182,7 +182,7 @@
 <div class="modal" id="adminModal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>⚙️ إدارة البقالية والأسعار</h3>
+            <h3>⚙️ إدارة الميني ماركت والأسعار</h3>
             <button class="close-btn" onclick="closeModal('adminModal')">×</button>
         </div>
         
@@ -216,26 +216,23 @@
 <!-- مكتبات Firebase -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     // ==========================================
-    // 1. إعداداتك الخاصة (عدل هذه البيانات فقط)
+    // 1. إعداداتك الخاصة
     // ==========================================
-    const STORE_NAME = "بقالية البركة";       // اسم بقالتك
-    const WHATSAPP_NUMBER = "963900000000";   // رقم الواتساب مع رمز الدولة بدون +
+    const STORE_NAME = "ميني ماركت عسقلان";
+    const WHATSAPP_NUMBER = "963980821454";
     const ADMIN_PASSWORD = "1234";            // كلمة سر لوحة التحكم
     const CURRENCY = "ل.س";                   // العملة
 
     const firebaseConfig = {
-        apiKey: "AIzaSyDCavpnnr-_J2Hc8il0rfQWKKUtUFX5fUU",
-        authDomain: "adeen-92ed5.firebaseapp.com",
-        databaseURL: "https://adeen-92ed5-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "adeen-92ed5",
-        storageBucket: "adeen-92ed5.firebasestorage.app",
-        messagingSenderId: "788030816199",
-        appId: "1:788030816199:web:333efc36ce3b0c140623e2",
-        measurementId: "G-VMGWFHEK0N"
+        apiKey: "AIzaSyB7FKrRgMiDFKcySL2YA2k59cYMm2uKjm8",
+        authDomain: "skaln-981af.firebaseapp.com",
+        projectId: "skaln-981af",
+        storageBucket: "skaln-981af.firebasestorage.app",
+        messagingSenderId: "589591422699",
+        appId: "1:589591422699:web:b109f1b9ca0ede8cefc0ae"
     };
     // ==========================================
 
@@ -243,9 +240,6 @@
     document.title = STORE_NAME + " - اطلب أونلاين";
 
     const app = initializeApp(firebaseConfig);
-    if (location.protocol === 'https:' || location.protocol === 'http:') {
-        try { getAnalytics(app); } catch (e) {}
-    }
     const db = getFirestore(app);
     const productsCol = collection(db, "products");
 
@@ -259,6 +253,8 @@
         document.getElementById('loader').style.display = 'none';
         renderProducts();
         renderAdminList();
+    }, (error) => {
+        document.getElementById('loader').innerText = "خطأ في الاتصال بقاعدة البيانات: " + error.message;
     });
 
     // عرض المنتجات للزبون
@@ -274,7 +270,7 @@
         });
 
         if (filtered.length === 0) {
-            grid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:#6b7280; padding:20px;">لا توجد منتجات مطابقة</p>';
+            grid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:#6b7280; padding:20px;">لا توجد منتجات حالياً</p>';
             return;
         }
 
@@ -416,9 +412,14 @@
             return;
         }
 
-        await addDoc(productsCol, { name, price, category, emoji, available: true });
-        document.getElementById('newName').value = '';
-        document.getElementById('newPrice').value = '';
+        try {
+            await addDoc(productsCol, { name, price, category, emoji, available: true });
+            document.getElementById('newName').value = '';
+            document.getElementById('newPrice').value = '';
+            alert('✅ تم حفظ المادة في قاعدة البيانات بنجاح!');
+        } catch (err) {
+            alert('❌ فشل الحفظ: ' + err.message);
+        }
     };
 
     function renderAdminList() {
@@ -445,16 +446,28 @@
 
     window.updatePrice = async function(id, newPrice) {
         if (!newPrice) return;
-        await updateDoc(doc(db, "products", id), { price: Number(newPrice) });
+        try {
+            await updateDoc(doc(db, "products", id), { price: Number(newPrice) });
+        } catch (err) {
+            alert('❌ فشل تعديل السعر: ' + err.message);
+        }
     };
 
     window.toggleAvail = async function(id, status) {
-        await updateDoc(doc(db, "products", id), { available: status });
+        try {
+            await updateDoc(doc(db, "products", id), { available: status });
+        } catch (err) {
+            alert('❌ فشل التحديث: ' + err.message);
+        }
     };
 
     window.deleteProduct = async function(id) {
         if (confirm('هل أنت متأكد من حذف هذه المادة؟')) {
-            await deleteDoc(doc(db, "products", id));
+            try {
+                await deleteDoc(doc(db, "products", id));
+            } catch (err) {
+                alert('❌ فشل الحذف: ' + err.message);
+            }
         }
     };
 
