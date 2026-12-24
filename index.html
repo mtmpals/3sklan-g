@@ -110,7 +110,7 @@
         }
         .btn-whatsapp { background: #25D366; color: white; }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-danger { background: var(--danger); color: white; padding: 4px 8px; font-size: 0.8rem; border-radius: 6px; border: none; color: white; }
+        .btn-danger { background: var(--danger); color: white; padding: 4px 8px; font-size: 0.8rem; border-radius: 6px; border: none; }
 
         .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
         .admin-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f9fafb; border-radius: 8px; margin-bottom: 8px; }
@@ -215,8 +215,9 @@
 
 <!-- مكتبات Firebase -->
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     // ==========================================
     // 1. إعداداتك الخاصة (عدل هذه البيانات فقط)
@@ -226,14 +227,15 @@
     const ADMIN_PASSWORD = "1234";            // كلمة سر لوحة التحكم
     const CURRENCY = "ل.س";                   // العملة
 
-    // الصق هنا إعدادات Firebase الخاصة بمشروعك
     const firebaseConfig = {
-        apiKey: "YOUR_API_KEY",
-        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-        projectId: "YOUR_PROJECT_ID",
-        storageBucket: "YOUR_PROJECT_ID.appspot.com",
-        messagingSenderId: "YOUR_SENDER_ID",
-        appId: "YOUR_APP_ID"
+        apiKey: "AIzaSyDCavpnnr-_J2Hc8il0rfQWKKUtUFX5fUU",
+        authDomain: "adeen-92ed5.firebaseapp.com",
+        databaseURL: "https://adeen-92ed5-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "adeen-92ed5",
+        storageBucket: "adeen-92ed5.firebasestorage.app",
+        messagingSenderId: "788030816199",
+        appId: "1:788030816199:web:333efc36ce3b0c140623e2",
+        measurementId: "G-VMGWFHEK0N"
     };
     // ==========================================
 
@@ -241,6 +243,9 @@
     document.title = STORE_NAME + " - اطلب أونلاين";
 
     const app = initializeApp(firebaseConfig);
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+        try { getAnalytics(app); } catch (e) {}
+    }
     const db = getFirestore(app);
     const productsCol = collection(db, "products");
 
@@ -264,7 +269,7 @@
 
         const filtered = allProducts.filter(p => {
             const matchCat = currentCategory === 'الكل' || p.category === currentCategory;
-            const matchSearch = p.name.toLowerCase().includes(search);
+            const matchSearch = (p.name || '').toLowerCase().includes(search);
             return matchCat && matchSearch;
         });
 
@@ -347,7 +352,6 @@
                 `;
             }
         }
-        // استرجاع بيانات الزبون المحفوظة سابقاً لتسهيل الطلب
         document.getElementById('custName').value = localStorage.getItem('custName') || '';
         document.getElementById('custAddress').value = localStorage.getItem('custAddress') || '';
         document.getElementById('cartModal').classList.add('open');
