@@ -137,6 +137,7 @@
             display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62);
             z-index: 300; align-items: flex-end; justify-content: center;
         }
+        #editProductModal { z-index: 350; }
         .modal.open { display: flex; }
         .modal-content {
             background: white; width: 100%; max-width: 540px; max-height: 92vh;
@@ -163,7 +164,9 @@
         }
         .btn-whatsapp { background: #16a34a; color: white; box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28); }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-danger { background: var(--danger); color: white; padding: 6px 10px; font-size: 0.8rem; border-radius: 10px; border: none; font-weight: 700; }
+        .btn-edit { background: #0284c7; color: white; padding: 6px 10px; font-size: 0.78rem; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
+        .btn-danger { background: var(--danger); color: white; padding: 6px 10px; font-size: 0.78rem; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
+        .btn-ghost { background: #e2e8f0; color: var(--text); padding: 6px 10px; font-size: 0.76rem; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
 
         .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; gap: 10px; }
         .admin-card-box {
@@ -171,14 +174,13 @@
             margin-bottom: 16px; border: 1px solid #99f6e4;
         }
         .admin-item {
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
             padding: 10px; background: #f8fafc; border: 1px solid var(--border);
             border-radius: 14px; margin-bottom: 8px;
         }
         .admin-thumb { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: #e2e8f0; display: grid; place-items: center; flex-shrink: 0; }
-        .admin-price-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-        .admin-price-input { width: 92px; padding: 7px; border: 1px solid #cbd5e1; border-radius: 10px; text-align: center; font-weight: 800; }
-        .admin-old-hint { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+        .admin-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+        .admin-actions-row { display: flex; gap: 5px; }
         .price-live-hint { font-size: 0.78rem; color: var(--primary-dark); font-weight: 700; margin-top: 4px; }
         .img-preview-box { margin-top: 8px; display: none; align-items: center; gap: 10px; }
         .img-preview-box img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; border: 1px solid #cbd5e1; }
@@ -278,7 +280,7 @@
             <div style="display: flex; gap: 8px; margin-bottom: 10px;">
                 <div style="flex:1;">
                     <input type="number" id="newPrice" step="any" placeholder="السعر (ل.س جديدة)" oninput="updateNewPricePreview()" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:12px;">
-                    <div id="newPriceOldPreview" class="price-live-hint">بالقديم: 0 ل.س</div>
+                    <div id="newPriceOldPreview" class="price-live-hint">بالقديم: 0 ل.س قديمة</div>
                 </div>
                 <select id="newCategory" style="flex:1; padding:10px; border:1px solid #cbd5e1; border-radius:12px; height:42px;">
                     <option value="مواد غذائية">مواد غذائية</option>
@@ -290,10 +292,10 @@
             </div>
             <div class="form-group">
                 <label>صورة المنتج (اختر من الجوال أو ضع رابط صورة):</label>
-                <input type="file" id="newImageFile" accept="image/*" onchange="previewSelectedImage(this)">
+                <input type="file" id="newImageFile" accept="image/*" onchange="previewSelectedImage(this, 'new')">
                 <input type="text" id="newImageUrl" placeholder="أو الصق رابط صورة مباشر (اختياري)" style="margin-top: 8px;">
-                <div class="img-preview-box" id="imgPreviewBox">
-                    <img id="imgPreview" src="" alt="معاينة">
+                <div class="img-preview-box" id="newImgPreviewBox">
+                    <img id="newImgPreview" src="" alt="معاينة">
                     <span style="font-size: 0.8rem; color: var(--muted);">معاينة الصورة</span>
                 </div>
             </div>
@@ -303,8 +305,63 @@
             </div>
         </div>
 
-        <h4 style="margin-bottom: 10px;">📝 تعديل الأسعار (بالليرة الجديدة) والتوفر:</h4>
+        <h4 style="margin-bottom: 10px;">📝 المواد الموجودة:</h4>
         <div id="adminProductsList"></div>
+    </div>
+</div>
+
+<!-- نافذة التعديل الكامل للمادة -->
+<div class="modal" id="editProductModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>✏️ تعديل المادة</h3>
+            <button class="close-btn" onclick="closeModal('editProductModal')">×</button>
+        </div>
+
+        <div class="form-group">
+            <label>اسم المادة:</label>
+            <input type="text" id="editName">
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <div style="flex:1;">
+                <label>السعر (ل.س جديدة):</label>
+                <input type="number" id="editPrice" step="any" oninput="updateEditPricePreview()" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:12px;">
+                <div id="editPriceOldPreview" class="price-live-hint">بالقديم: 0 ل.س قديمة</div>
+            </div>
+            <div style="flex:1;">
+                <label>القسم:</label>
+                <select id="editCategory" style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:12px;">
+                    <option value="مواد غذائية">مواد غذائية</option>
+                    <option value="ألبان وأجبان">ألبان وأجبان</option>
+                    <option value="مشروبات">مشروبات</option>
+                    <option value="منظفات">منظفات</option>
+                    <option value="خضار وفواكه">خضار وفواكه</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>تغيير الصورة (من الجوال أو رابط):</label>
+            <input type="file" id="editImageFile" accept="image/*" onchange="previewSelectedImage(this, 'edit')">
+            <input type="text" id="editImageUrl" placeholder="رابط صورة مباشر (اختياري)" style="margin-top: 8px;">
+            <div class="img-preview-box" id="editImgPreviewBox">
+                <img id="editImgPreview" src="" alt="معاينة">
+                <button type="button" class="btn-ghost" onclick="clearEditImage()">إزالة الصورة</button>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+            <div style="width: 32%;">
+                <label>الإيموجي:</label>
+                <input type="text" id="editEmoji" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:12px; text-align:center;">
+            </div>
+            <label style="flex:1; display:flex; align-items:center; gap:8px; font-weight:800; padding-top:18px;">
+                <input type="checkbox" id="editAvailable"> متوفر بالمحل
+            </label>
+        </div>
+
+        <button class="btn-full btn-primary" onclick="saveEditedProduct()">💾 حفظ التعديلات</button>
     </div>
 </div>
 
@@ -317,7 +374,7 @@
     const ADMIN_PASSWORD = "1234";
     const NEW_CURRENCY = "ل.س جديدة";
     const OLD_CURRENCY = "ل.س قديمة";
-    const OLD_RATE = 100; // كل 1 ليرة جديدة = 100 ليرة قديمة
+    const OLD_RATE = 100;
 
     const firebaseConfig = {
         apiKey: "AIzaSyB7FKrRgMiDFKcySL2YA2k59cYMm2uKjm8",
@@ -338,7 +395,9 @@
     let allProducts = [];
     let cart = {};
     let currentCategory = 'الكل';
-    let compressedImageBase64 = "";
+    let newCompressedImage = "";
+    let editCompressedImage = "";
+    let editingProductId = null;
     let adminDirty = false;
 
     function formatNum(num) {
@@ -354,11 +413,19 @@
         document.getElementById('newPriceOldPreview').innerText = `بالقديم: ${formatNum(toOldPrice(val))} ${OLD_CURRENCY}`;
     };
 
-    window.previewSelectedImage = function(input) {
+    window.updateEditPricePreview = function() {
+        const val = Number(document.getElementById('editPrice').value || 0);
+        document.getElementById('editPriceOldPreview').innerText = `بالقديم: ${formatNum(toOldPrice(val))} ${OLD_CURRENCY}`;
+    };
+
+    window.previewSelectedImage = function(input, mode) {
         const file = input.files && input.files[0];
+        const box = document.getElementById(mode === 'edit' ? 'editImgPreviewBox' : 'newImgPreviewBox');
+        const imgEl = document.getElementById(mode === 'edit' ? 'editImgPreview' : 'newImgPreview');
         if (!file) {
-            compressedImageBase64 = "";
-            document.getElementById('imgPreviewBox').style.display = 'none';
+            if (mode === 'edit') editCompressedImage = "";
+            else newCompressedImage = "";
+            box.style.display = 'none';
             return;
         }
         const reader = new FileReader();
@@ -380,13 +447,28 @@
                 canvas.height = height;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, width, height);
-                compressedImageBase64 = canvas.toDataURL('image/jpeg', 0.68);
-                document.getElementById('imgPreview').src = compressedImageBase64;
-                document.getElementById('imgPreviewBox').style.display = 'flex';
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+                if (mode === 'edit') {
+                    editCompressedImage = dataUrl;
+                    document.getElementById('editImageUrl').value = '';
+                } else {
+                    newCompressedImage = dataUrl;
+                    document.getElementById('newImageUrl').value = '';
+                }
+                imgEl.src = dataUrl;
+                box.style.display = 'flex';
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
+    };
+
+    window.clearEditImage = function() {
+        editCompressedImage = "";
+        document.getElementById('editImageFile').value = '';
+        document.getElementById('editImageUrl').value = '';
+        document.getElementById('editImgPreview').src = '';
+        document.getElementById('editImgPreviewBox').style.display = 'none';
     };
 
     onSnapshot(productsCol, (snapshot) => {
@@ -562,7 +644,7 @@
         const category = document.getElementById('newCategory').value;
         const emoji = document.getElementById('newEmoji').value.trim() || '📦';
         const urlInput = document.getElementById('newImageUrl').value.trim();
-        const image = compressedImageBase64 || urlInput || "";
+        const image = newCompressedImage || urlInput || "";
 
         if (!name || !price) { alert('يرجى إدخال اسم المادة والسعر'); return; }
 
@@ -573,8 +655,8 @@
             updateNewPricePreview();
             document.getElementById('newImageUrl').value = '';
             document.getElementById('newImageFile').value = '';
-            compressedImageBase64 = "";
-            document.getElementById('imgPreviewBox').style.display = 'none';
+            newCompressedImage = "";
+            document.getElementById('newImgPreviewBox').style.display = 'none';
             alert('✅ تم حفظ المادة وصورتها بنجاح!');
         } catch (err) {
             alert('❌ فشل الحفظ: ' + err.message);
@@ -594,16 +676,16 @@
                     ${thumb}
                     <div style="flex:1; min-width:0;">
                         <div style="font-weight:800; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
-                        <label style="font-size:0.78rem; color:#475569;">
-                            <input type="checkbox" ${isAvail ? 'checked' : ''} onchange="toggleAvail('${p.id}', this.checked)"> متوفر
+                        <div style="font-size:0.76rem; color:#0f766e; font-weight:800;">${formatNum(p.price)} ${NEW_CURRENCY} • <span style="color:#64748b;">${formatNum(toOldPrice(p.price))} ${OLD_CURRENCY}</span></div>
+                        <label style="font-size:0.76rem; color:#475569;">
+                            <input type="checkbox" ${isAvail ? 'checked' : ''} onchange="toggleAvail('${p.id}', this.checked)"> ${isAvail ? 'متوفر' : 'نفد'}
                         </label>
                     </div>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                        <div class="admin-price-wrap">
-                            <input type="number" step="any" class="admin-price-input" value="${p.price}" onchange="updatePrice('${p.id}', this.value)">
-                            <span class="admin-old-hint">قديم: ${formatNum(toOldPrice(p.price))}</span>
+                    <div class="admin-actions">
+                        <div class="admin-actions-row">
+                            <button class="btn-edit" onclick="openEditProduct('${p.id}')">✏️ تعديل</button>
+                            <button class="btn-danger" onclick="deleteProduct('${p.id}')">حذف</button>
                         </div>
-                        <button class="btn-danger" onclick="deleteProduct('${p.id}')">حذف</button>
                     </div>
                 </div>
             `;
@@ -611,10 +693,70 @@
         adminDirty = false;
     }
 
-    window.updatePrice = async function(id, newPrice) {
-        if (!newPrice) return;
-        try { await updateDoc(doc(db, "products", id), { price: Number(newPrice) }); }
-        catch (err) { alert('❌ فشل تعديل السعر: ' + err.message); }
+    window.openEditProduct = function(id) {
+        const prod = allProducts.find(p => p.id === id);
+        if (!prod) return;
+        editingProductId = id;
+        editCompressedImage = "";
+
+        document.getElementById('editName').value = prod.name || '';
+        document.getElementById('editPrice').value = prod.price || 0;
+        document.getElementById('editCategory').value = prod.category || 'مواد غذائية';
+        document.getElementById('editEmoji').value = prod.emoji || '📦';
+        document.getElementById('editAvailable').checked = prod.available !== false;
+        document.getElementById('editImageFile').value = '';
+
+        const isUrl = typeof prod.image === 'string' && /^https?:\/\//i.test(prod.image);
+        document.getElementById('editImageUrl').value = isUrl ? prod.image : '';
+
+        const previewBox = document.getElementById('editImgPreviewBox');
+        const previewImg = document.getElementById('editImgPreview');
+        if (prod.image) {
+            previewImg.src = prod.image;
+            previewBox.style.display = 'flex';
+        } else {
+            previewImg.src = '';
+            previewBox.style.display = 'none';
+        }
+
+        updateEditPricePreview();
+        document.getElementById('editProductModal').classList.add('open');
+    };
+
+    window.saveEditedProduct = async function() {
+        if (!editingProductId) return;
+        const name = document.getElementById('editName').value.trim();
+        const price = Number(document.getElementById('editPrice').value);
+        const category = document.getElementById('editCategory').value;
+        const emoji = document.getElementById('editEmoji').value.trim() || '📦';
+        const available = document.getElementById('editAvailable').checked;
+        const urlInput = document.getElementById('editImageUrl').value.trim();
+
+        const existingProd = allProducts.find(p => p.id === editingProductId);
+        let image = existingProd ? (existingProd.image || '') : '';
+
+        if (editCompressedImage) {
+            image = editCompressedImage;
+        } else if (urlInput) {
+            image = urlInput;
+        } else if (document.getElementById('editImgPreviewBox').style.display === 'none') {
+            image = '';
+        }
+
+        if (!name || !price) {
+            alert('يرجى إدخال اسم المادة والسعر');
+            return;
+        }
+
+        try {
+            await updateDoc(doc(db, "products", editingProductId), {
+                name, price, category, emoji, available, image
+            });
+            closeModal('editProductModal');
+            alert('✅ تم تحديث المادة بنجاح!');
+        } catch (err) {
+            alert('❌ فشل التحديث: ' + err.message);
+        }
     };
 
     window.toggleAvail = async function(id, status) {
@@ -629,7 +771,13 @@
         }
     };
 
-    window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
+    window.closeModal = function(id) {
+        document.getElementById(id).classList.remove('open');
+        if (id === 'editProductModal') {
+            editingProductId = null;
+            editCompressedImage = "";
+        }
+    };
 
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js');
