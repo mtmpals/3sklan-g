@@ -98,9 +98,11 @@
         .product-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
         .product-cat { font-size: 0.72rem; color: var(--primary); font-weight: 700; }
         .product-name { font-weight: 800; font-size: 0.94rem; line-height: 1.35; min-height: 2.5em; }
-        .product-price-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: auto; padding-top: 4px; }
-        .product-price { color: var(--text); font-weight: 900; font-size: 1rem; }
-        .product-currency { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+        .product-price-box { margin-top: auto; padding-top: 4px; }
+        .product-price-row { display: flex; align-items: baseline; justify-content: space-between; }
+        .product-price { color: var(--text); font-weight: 900; font-size: 1.02rem; }
+        .product-currency { font-size: 0.72rem; color: var(--primary-dark); font-weight: 800; }
+        .product-price-old { font-size: 0.74rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
 
         .qty-controls {
             display: flex; align-items: center; justify-content: space-between;
@@ -118,14 +120,17 @@
         .cart-bar {
             position: fixed; bottom: 14px; left: 14px; right: 14px;
             background: linear-gradient(135deg, #0f766e, #115e59); color: white;
-            padding: 14px 18px; border-radius: 20px; display: none;
-            justify-content: space-between; align-items: center;
+            padding: 12px 16px; border-radius: 20px; display: none;
+            justify-content: space-between; align-items: center; gap: 10px;
             box-shadow: 0 12px 28px rgba(15, 118, 110, 0.38); z-index: 200; cursor: pointer;
         }
         .cart-pill {
             background: var(--accent); color: #0f172a; padding: 3px 10px;
             border-radius: 999px; font-weight: 900; margin-left: 8px; font-size: 0.85rem;
         }
+        .cart-totals { text-align: left; line-height: 1.25; }
+        .cart-total-new { font-weight: 900; font-size: 0.98rem; }
+        .cart-total-old { font-size: 0.72rem; color: #ccfbf1; font-weight: 700; }
 
         /* النوافذ المنبثقة */
         .modal {
@@ -160,7 +165,7 @@
         .btn-primary { background: var(--primary); color: white; }
         .btn-danger { background: var(--danger); color: white; padding: 6px 10px; font-size: 0.8rem; border-radius: 10px; border: none; font-weight: 700; }
 
-        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; gap: 10px; }
         .admin-card-box {
             background: #f0fdfa; padding: 14px; border-radius: 18px;
             margin-bottom: 16px; border: 1px solid #99f6e4;
@@ -171,7 +176,10 @@
             border-radius: 14px; margin-bottom: 8px;
         }
         .admin-thumb { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: #e2e8f0; display: grid; place-items: center; flex-shrink: 0; }
+        .admin-price-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
         .admin-price-input { width: 92px; padding: 7px; border: 1px solid #cbd5e1; border-radius: 10px; text-align: center; font-weight: 800; }
+        .admin-old-hint { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+        .price-live-hint { font-size: 0.78rem; color: var(--primary-dark); font-weight: 700; margin-top: 4px; }
         .img-preview-box { margin-top: 8px; display: none; align-items: center; gap: 10px; }
         .img-preview-box img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; border: 1px solid #cbd5e1; }
         .loader { text-align: center; padding: 45px 16px; color: var(--muted); font-weight: 700; }
@@ -216,7 +224,10 @@
         <span class="cart-pill" id="cartCount">0</span>
         <span style="font-weight: 800;">إتمام الطلب</span>
     </div>
-    <div id="cartTotal" style="font-weight: 900; font-size: 1.02rem;">0 ل.س</div>
+    <div class="cart-totals">
+        <div id="cartTotalNew" class="cart-total-new">0 ل.س جديدة</div>
+        <div id="cartTotalOld" class="cart-total-old">0 ل.س قديمة</div>
+    </div>
 </div>
 
 <!-- نافذة السلة -->
@@ -227,9 +238,12 @@
             <button class="close-btn" onclick="closeModal('cartModal')">×</button>
         </div>
         <div id="cartItemsList"></div>
-        <div style="margin: 14px 0; font-size: 1.12rem; font-weight: 900; display: flex; justify-content: space-between;">
+        <div style="margin: 14px 0; font-size: 1.05rem; font-weight: 900; display: flex; justify-content: space-between; align-items: flex-start;">
             <span>المجموع الكلي:</span>
-            <span id="modalTotal" style="color: var(--primary);">0 ل.س</span>
+            <div style="text-align: left;">
+                <div id="modalTotalNew" style="color: var(--primary);">0 ل.س جديدة</div>
+                <div id="modalTotalOld" style="font-size: 0.82rem; color: var(--muted); font-weight: 700;">0 ل.س قديمة</div>
+            </div>
         </div>
         <hr style="margin-bottom: 14px; border: 0; border-top: 1px solid var(--border);">
         <div class="form-group">
@@ -262,8 +276,11 @@
                 <input type="text" id="newName" placeholder="اسم المادة (مثلاً: زيت دوار الشمس 1 لتر)">
             </div>
             <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                <input type="number" id="newPrice" placeholder="السعر" style="flex:1; padding:10px; border:1px solid #cbd5e1; border-radius:12px;">
-                <select id="newCategory" style="flex:1; padding:10px; border:1px solid #cbd5e1; border-radius:12px;">
+                <div style="flex:1;">
+                    <input type="number" id="newPrice" step="any" placeholder="السعر (ل.س جديدة)" oninput="updateNewPricePreview()" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:12px;">
+                    <div id="newPriceOldPreview" class="price-live-hint">بالقديم: 0 ل.س</div>
+                </div>
+                <select id="newCategory" style="flex:1; padding:10px; border:1px solid #cbd5e1; border-radius:12px; height:42px;">
                     <option value="مواد غذائية">مواد غذائية</option>
                     <option value="ألبان وأجبان">ألبان وأجبان</option>
                     <option value="مشروبات">مشروبات</option>
@@ -286,7 +303,7 @@
             </div>
         </div>
 
-        <h4 style="margin-bottom: 10px;">📝 تعديل الأسعار والتوفر:</h4>
+        <h4 style="margin-bottom: 10px;">📝 تعديل الأسعار (بالليرة الجديدة) والتوفر:</h4>
         <div id="adminProductsList"></div>
     </div>
 </div>
@@ -298,7 +315,9 @@
     const STORE_NAME = "ميني ماركت عسقلان";
     const WHATSAPP_NUMBER = "963980821454";
     const ADMIN_PASSWORD = "1234";
-    const CURRENCY = "ل.س";
+    const NEW_CURRENCY = "ل.س جديدة";
+    const OLD_CURRENCY = "ل.س قديمة";
+    const OLD_RATE = 100; // كل 1 ليرة جديدة = 100 ليرة قديمة
 
     const firebaseConfig = {
         apiKey: "AIzaSyB7FKrRgMiDFKcySL2YA2k59cYMm2uKjm8",
@@ -321,6 +340,19 @@
     let currentCategory = 'الكل';
     let compressedImageBase64 = "";
     let adminDirty = false;
+
+    function formatNum(num) {
+        return Number(num || 0).toLocaleString('en-US');
+    }
+
+    function toOldPrice(newPrice) {
+        return Math.round(Number(newPrice || 0) * OLD_RATE);
+    }
+
+    window.updateNewPricePreview = function() {
+        const val = Number(document.getElementById('newPrice').value || 0);
+        document.getElementById('newPriceOldPreview').innerText = `بالقديم: ${formatNum(toOldPrice(val))} ${OLD_CURRENCY}`;
+    };
 
     window.previewSelectedImage = function(input) {
         const file = input.files && input.files[0];
@@ -361,6 +393,7 @@
         allProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         document.getElementById('loader').style.display = 'none';
         renderProducts();
+        updateCartBar();
         adminDirty = true;
         if (document.getElementById('adminModal').classList.contains('open')) {
             renderAdminList();
@@ -388,6 +421,8 @@
         filtered.forEach(p => {
             const qty = cart[p.id] || 0;
             const available = p.available !== false;
+            const priceNew = Number(p.price || 0);
+            const priceOld = toOldPrice(priceNew);
             const mediaHtml = p.image
                 ? `<img src="${p.image}" alt="${p.name}" loading="lazy">`
                 : `<span class="product-emoji">${p.emoji || '📦'}</span>`;
@@ -400,9 +435,12 @@
                 <div class="product-body">
                     <div class="product-cat">${p.category || ''}</div>
                     <div class="product-name">${p.name}</div>
-                    <div class="product-price-row">
-                        <span class="product-price">${Number(p.price).toLocaleString()}</span>
-                        <span class="product-currency">${CURRENCY}</span>
+                    <div class="product-price-box">
+                        <div class="product-price-row">
+                            <span class="product-price">${formatNum(priceNew)}</span>
+                            <span class="product-currency">${NEW_CURRENCY}</span>
+                        </div>
+                        <div class="product-price-old">${formatNum(priceOld)} ${OLD_CURRENCY}</div>
                     </div>
                     <div class="qty-controls">
                         <button class="qty-btn" onclick="updateCart('${p.id}', 1)" ${!available ? 'disabled' : ''}>+</button>
@@ -430,17 +468,20 @@
     };
 
     function updateCartBar() {
-        let count = 0, total = 0;
+        let count = 0, totalNew = 0;
         for (const [id, qty] of Object.entries(cart)) {
             const prod = allProducts.find(p => p.id === id);
-            if (prod) { count += qty; total += prod.price * qty; }
+            if (prod) { count += qty; totalNew += Number(prod.price || 0) * qty; }
         }
+        const totalOld = toOldPrice(totalNew);
         const bar = document.getElementById('cartBar');
         if (count > 0) {
             bar.style.display = 'flex';
             document.getElementById('cartCount').innerText = count;
-            document.getElementById('cartTotal').innerText = total.toLocaleString() + ' ' + CURRENCY;
-            document.getElementById('modalTotal').innerText = total.toLocaleString() + ' ' + CURRENCY;
+            document.getElementById('cartTotalNew').innerText = `${formatNum(totalNew)} ${NEW_CURRENCY}`;
+            document.getElementById('cartTotalOld').innerText = `${formatNum(totalOld)} ${OLD_CURRENCY}`;
+            document.getElementById('modalTotalNew').innerText = `${formatNum(totalNew)} ${NEW_CURRENCY}`;
+            document.getElementById('modalTotalOld').innerText = `${formatNum(totalOld)} ${OLD_CURRENCY}`;
         } else {
             bar.style.display = 'none';
             closeModal('cartModal');
@@ -453,13 +494,18 @@
         for (const [id, qty] of Object.entries(cart)) {
             const prod = allProducts.find(p => p.id === id);
             if (prod) {
+                const subNew = Number(prod.price || 0) * qty;
+                const subOld = toOldPrice(subNew);
                 list.innerHTML += `
                     <div class="cart-item">
                         <div>
                             <strong>${prod.name}</strong><br>
-                            <small style="color:#64748b;">${qty} × ${Number(prod.price).toLocaleString()} ${CURRENCY}</small>
+                            <small style="color:#64748b;">${qty} × ${formatNum(prod.price)} ${NEW_CURRENCY}</small>
                         </div>
-                        <div style="font-weight:800;">${(qty * prod.price).toLocaleString()} ${CURRENCY}</div>
+                        <div style="text-align:left; font-weight:800;">
+                            <div>${formatNum(subNew)} ${NEW_CURRENCY}</div>
+                            <small style="color:#64748b; font-weight:600;">${formatNum(subOld)} ${OLD_CURRENCY}</small>
+                        </div>
                     </div>
                 `;
             }
@@ -483,16 +529,20 @@
         if (notes) msg += `📝 *ملاحظات:* ${notes}\n`;
         msg += `------------------------\n🛒 *الطلبات:*\n`;
 
-        let total = 0;
+        let totalNew = 0;
         for (const [id, qty] of Object.entries(cart)) {
             const prod = allProducts.find(p => p.id === id);
             if (prod) {
-                const sub = qty * prod.price;
-                total += sub;
-                msg += `▪ ${prod.name} (${qty}) = ${sub.toLocaleString()} ${CURRENCY}\n`;
+                const subNew = Number(prod.price || 0) * qty;
+                const subOld = toOldPrice(subNew);
+                totalNew += subNew;
+                msg += `▪ ${prod.name} (${qty}) = ${formatNum(subNew)} ${NEW_CURRENCY} (${formatNum(subOld)} ${OLD_CURRENCY})\n`;
             }
         }
-        msg += `------------------------\n💰 *المجموع الكلي:* ${total.toLocaleString()} ${CURRENCY}`;
+        const totalOld = toOldPrice(totalNew);
+        msg += `------------------------\n`;
+        msg += `💰 *المجموع (جديد):* ${formatNum(totalNew)} ${NEW_CURRENCY}\n`;
+        msg += `💵 *المجموع (قديم):* ${formatNum(totalOld)} ${OLD_CURRENCY}`;
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
@@ -520,6 +570,7 @@
             await addDoc(productsCol, { name, price, category, emoji, image, available: true });
             document.getElementById('newName').value = '';
             document.getElementById('newPrice').value = '';
+            updateNewPricePreview();
             document.getElementById('newImageUrl').value = '';
             document.getElementById('newImageFile').value = '';
             compressedImageBase64 = "";
@@ -548,7 +599,10 @@
                         </label>
                     </div>
                     <div style="display:flex; gap:6px; align-items:center;">
-                        <input type="number" class="admin-price-input" value="${p.price}" onchange="updatePrice('${p.id}', this.value)">
+                        <div class="admin-price-wrap">
+                            <input type="number" step="any" class="admin-price-input" value="${p.price}" onchange="updatePrice('${p.id}', this.value)">
+                            <span class="admin-old-hint">قديم: ${formatNum(toOldPrice(p.price))}</span>
+                        </div>
                         <button class="btn-danger" onclick="deleteProduct('${p.id}')">حذف</button>
                     </div>
                 </div>
