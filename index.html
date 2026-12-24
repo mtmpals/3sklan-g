@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ميني ماركت عسقلان - اطلب أونلاين</title>
+    <title>بقالية البركة - اطلب أونلاين</title>
     <meta name="theme-color" content="#10b981">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon.png">
@@ -387,14 +387,14 @@
         msg += `------------------------\n`;
         msg += `💰 *المجموع الكلي:* ${total.toLocaleString()} ${CURRENCY}`;
 
-        const url = `https://wa.me/${963980821454}?text=${encodeURIComponent(msg)}`;
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
         window.open(url, '_blank');
     };
 
     // وظائف لوحة التحكم
     window.openAdminAuth = function() {
         const pass = prompt('أدخل كلمة سر الإدارة:');
-        if (pass === @1234) {
+        if (pass === ADMIN_PASSWORD) {
             document.getElementById('adminModal').classList.add('open');
         } else if (pass !== null) {
             alert('كلمة السر غير صحيحة!');
